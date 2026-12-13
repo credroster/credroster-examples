@@ -1,0 +1,51 @@
+# Reads a GitHub token from Credroster with the job's OIDC token, then uses it to check out another private repository
+# and call the GitHub API. Nothing secret is stored in this repository.
+#
+# Set up Credroster first (../../terraform), then set these repository variables
+# (Settings → Secrets and variables → Actions → Variables):
+#
+#   CREDROSTER_URL        Credroster's address, for example https://credroster.example.com
+#   CREDROSTER_IDENTITY   The identity's id (`terraform output identity`)
+#   OTHER_REPOSITORY    The private repository to check out, as owner/name
+#
+# Run it from the Actions tab (workflow_dispatch). It runs on the branch the trust policy names (main by default).
+#
+# GitHub's hosted runners call Credroster over the internet. If Credroster is private, expose only /api/v1/credentials/*
+# at your proxy (or use a self-hosted runner); the web app, /scim and /api/v1/admin can stay internal.
+name: Read a GitHub token from Credroster
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write   # lets the job ask GitHub for an OIDC token, which Credroster checks against the trust policy
+  contents: read
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read the GitHub token from Credroster
+        uses: credroster/credroster-action@366d7c256af23a95658d0cd607512650c3da74d9 # v1.0.0
+        with:
+          url: ${{ vars.CREDROSTER_URL }}
+          identity: ${{ vars.CREDROSTER_IDENTITY }}
+          # spec-key=ENV_NAME: the token arrives as GH_TOKEN, masked in the log, for the later steps of this job.
+          credentials: github-read=GH_TOKEN
+
+      - name: Check out the other repository with it
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ vars.OTHER_REPOSITORY }}
+          token: ${{ env.GH_TOKEN }}
+          path: other
+          persist-credentials: false
+
+      - name: Use it with the GitHub CLI
+        # gh reads GH_TOKEN from the environment.
+        env:
+          OTHER_REPOSITORY: ${{ vars.OTHER_REPOSITORY }}
+        run: |
+          gh api user --jq '"Read as " + .login'
+          gh api "repos/$OTHER_REPOSITORY" --jq '"Can see " + .full_name + " (private: " + (.private|tostring) + ")"'
+          ls other

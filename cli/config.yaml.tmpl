@@ -1,0 +1,7 @@
+# A template for `credroster inject -i config.yaml.tmpl -o config.yaml`. Each {{ credroster://<spec-key> }} is replaced
+# with the value; everything else is copied as it is. The output file is created readable only by you.
+registry:
+  url: https://registry.example.com
+  token: {{ credroster://registry-read }}
+github:
+  token: {{ credroster://github-read }}
