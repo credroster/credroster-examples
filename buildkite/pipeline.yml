@@ -1,0 +1,25 @@
+# Reads a GitHub token from Credroster with the job's Buildkite OIDC token and uses it. Nothing secret is stored in
+# this pipeline or in Buildkite.
+#
+# Set up Credroster first (../terraform, with the Buildkite variables), then give the pipeline two environment
+# variables (Pipeline settings → Environment variables; neither is secret):
+#
+#   CREDROSTER_URL        Credroster's address, for example https://credroster.example.com
+#   CREDROSTER_IDENTITY   The identity's id (`terraform output identity`)
+#
+# and set the pipeline's first step to `buildkite-agent pipeline upload buildkite/pipeline.yml`. Buildkite fills in
+# ${CREDROSTER_URL} and ${CREDROSTER_IDENTITY} when it uploads the file. It would fill in a $VAR inside a command too,
+# before the step runs, so the commands live in read-token.sh and nothing here needs escaping.
+#
+# The trust policy pins the Buildkite organization and pipeline slugs (../terraform/buildkite.tf), so only this
+# pipeline can read the token. The agent must be buildkite-agent 3.70.0 or later (it adds the value to the log redactor).
+steps:
+  - label: ":lock: Read a GitHub token from Credroster"
+    command: buildkite/read-token.sh
+    plugins:
+      - credroster/credroster#v1.0.0:
+          url: "${CREDROSTER_URL}"
+          identity: "${CREDROSTER_IDENTITY}"
+          # spec-key=ENV_NAME: the token arrives as GITHUB_TOKEN, redacted in the log, for this step's command.
+          credentials:
+            - github-read=GITHUB_TOKEN
