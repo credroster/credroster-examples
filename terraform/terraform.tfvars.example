@@ -2,3 +2,7 @@
 credroster_url      = "https://credroster.example.com"
 github_repository = "example-org/credroster-examples"
 # github_ref      = "refs/heads/main"
+
+# The optional Buildkite example (../buildkite): both slugs, or neither.
+# buildkite_organization_slug = "example-org"
+# buildkite_pipeline_slug     = "credroster-examples"

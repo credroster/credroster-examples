@@ -22,6 +22,6 @@ jobs:
         working-directory: terraform
         run: terraform init -backend=false -input=false && terraform validate
       - name: Shellcheck
-        run: shellcheck cli/*.sh
+        run: shellcheck cli/*.sh buildkite/*.sh
       - name: Markdown
         run: npx -y markdownlint-cli2@0.18.1 "**/*.md"
