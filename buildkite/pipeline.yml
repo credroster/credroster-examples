@@ -22,4 +22,4 @@ steps:
           identity: "${CREDROSTER_IDENTITY}"
           # spec-key=ENV_NAME: the token arrives as GITHUB_TOKEN, redacted in the log, for this step's command.
           credentials:
-            - github-read=GITHUB_TOKEN
+            - buildkite-github-test=GITHUB_TOKEN
