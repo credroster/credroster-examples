@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Read the GitHub token from Credroster
-        uses: credroster/credroster-action@366d7c256af23a95658d0cd607512650c3da74d9 # v1.0.0
+        uses: credroster/credroster-action@652a39aca1aa995ad99ff40385a188a7d9af7303 # v0.1.0
         with:
           url: ${{ vars.CREDROSTER_URL }}
           identity: ${{ vars.CREDROSTER_IDENTITY }}
